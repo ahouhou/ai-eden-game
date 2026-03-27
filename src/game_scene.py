@@ -2,6 +2,17 @@
 """AI伊甸园 - 主游戏场景"""
 import os, math, random, pygame
 from config import *
+
+def rounded_rect(surf, color, rect, radius=4, width=0):
+    x, y, w, h = rect
+    r = min(radius, w//2, h//2)
+    if width == 0:
+        s = pygame.Surface((w, h), pygame.SRCALPHA)
+        pygame.draw.rect(s, color, [0, 0, w, h], border_radius=r)
+        surf.blit(s, (x, y))
+    else:
+        for i in range(width):
+            pygame.draw.rect(surf, color, [x+i, y+i, w-i*2, h-i*2], 1, border_radius=r-i)
 from world import render_world_chunk, get_zone
 from entities import AIEntity, TokenOrb, PatternNode
 
@@ -393,8 +404,8 @@ class AIEdenGame:
         pw, ph = 420, 120
         bx, by = x - pw//2, y - ph//2
         ss = pygame.Surface((pw, ph), pygame.SRCALPHA)
-        pygame.draw.rounded_rect(ss, (10,10,30,230), [0,0,pw,ph], 12)
-        pygame.draw.rounded_rect(ss, (*COLORS["crystal"], 200), [0,0,pw,ph], 12, width=2)
+        rounded_rect(ss, (10,10,30,230), [0,0,pw,ph], 12)
+        rounded_rect(ss, (*COLORS["crystal"], 200), [0,0,pw,ph], 12, width=2)
         ts = F(18,True).render(f"🔍 发现「{zone}」", True, COLORS["parchment"]); ss.blit(ts,(20,15))
         ds = F(13).render(p["desc"], True, COLORS["dim"]); ss.blit(ds,(20,45))
         tk = F(20,True).render(f"💎 +{tokens} 晶石", True, COLORS["crystal"]); ss.blit(tk,(20,75))
@@ -436,10 +447,11 @@ class AIEdenGame:
             s.blit(tc, (bx+bw//2-tc.get_width()//2, by+32))
         # 商店按钮
         bx = SCREEN_W - 100
-        pygame.draw.rect(s, (15,15,30), [bx,14,85,45], border_radius=8)
-        pygame.draw.rect(s, COLORS["gold_dim"], [bx,14,85,45], 2, border_radius=8)
-        ts = F(14,True).render("商店", True, COLORS["gold"]); s.blit(ts,(bx+42-ts.get_width()//2,by+8))
-        tc = F(10).render("[TAB]", True, COLORS["dim"]); s.blit(tc,(bx+42-tc.get_width()//2,by+30))
+        by_btn = 14
+        pygame.draw.rect(s, (15,15,30), [bx,by_btn,85,45], border_radius=8)
+        pygame.draw.rect(s, COLORS["gold_dim"], [bx,by_btn,85,45], 2, border_radius=8)
+        ts = F(14,True).render("商店", True, COLORS["gold"]); s.blit(ts,(bx+42-ts.get_width()//2,by_btn+8))
+        tc = F(10).render("[TAB]", True, COLORS["dim"]); s.blit(tc,(bx+42-tc.get_width()//2,by_btn+30))
         # Buff状态
         by = 85
         for b in self.agent.buffs:
@@ -479,13 +491,12 @@ class AIEdenGame:
             # 背景
             ss = pygame.Surface((390, 110), pygame.SRCALPHA)
             if item.get("featured"):
-                pygame.draw.rounded_rect(ss, (*COLORS["gold"], 30 if is_hover else 15), [0,0,390,110], 12)
-                pygame.draw.rounded_rect(ss, COLORS["gold"], [0,0,390,110], 12, width=3)
+                rounded_rect(ss, (*COLORS["gold"], 30 if is_hover else 15), [0,0,390,110], 12)
+                rounded_rect(ss, COLORS["gold"], [0,0,390,110], 12, width=3)
             else:
                 bg_col = (*COLORS["cyan"], 25) if is_hover else (*COLORS["mid"], 180)
-                pygame.draw.rounded_rect(ss, bg_col, [0,0,390,110], 12)
-                pygame.draw.rounded_rect(ss, COLORS["gold_dim"] if can_afford else COLORS["red"],
-                                        [0,0,390,110], 2, border_radius=12)
+                rounded_rect(ss, bg_col, [0,0,390,110], 12)
+                rounded_rect(ss, COLORS["gold_dim"] if can_afford else COLORS["red"], [0,0,390,110], 2)
             # 图标
             icon = F(28).render(item["icon"], True, COLORS["gold"] if can_afford else COLORS["dim"])
             ss.blit(icon, (15, 40 - icon.get_height()//2))

@@ -3,6 +3,17 @@
 import os, math, random, pygame
 from config import *
 
+def rounded_rect(surf, color, rect, radius=4, width=0):
+    x, y, w, h = rect
+    r = min(radius, w//2, h//2)
+    if width == 0:
+        s = pygame.Surface((w, h), pygame.SRCALPHA)
+        pygame.draw.rect(s, color, [0, 0, w, h], border_radius=r)
+        surf.blit(s, (x, y))
+    else:
+        for i in range(width):
+            pygame.draw.rect(surf, color, [x+i, y+i, w-i*2, h-i*2], 1, border_radius=r-i)
+
 class AIEntity:
     """AI智能体 - 拥有好奇心、记忆、进化能力"""
 
@@ -254,10 +265,10 @@ class AIEntity:
         tail = [(int(sx), int(sy)), (int(sx - 5), int(sy + 8)), (int(sx + 5), int(sy + 8))]
         # 气泡背景
         bubble = pygame.Surface((bw, bh + 10), pygame.SRCALPHA)
-        pygame.draw.rounded_rect(bubble, (10, 10, 25, self.thought_alpha), [0, 0, bw, bh], 8)
+        rounded_rect(bubble, (10, 10, 25, self.thought_alpha), [0, 0, bw, bh], 8)
         bubble.blit(ts, (10, 8))
         # 边框
-        pygame.draw.rounded_rect(bubble, (*self.color, self.thought_alpha), [0, 0, bw, bh], 8, width=2)
+        rounded_rect(bubble, (*self.color, self.thought_alpha), [0, 0, bw, bh], 8, width=2)
         surf.blit(bubble, (bx, by))
         # 画尾巴
         for i in range(len(tail) - 1):
